@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#020617">
+<title>마진 계산기</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background: linear-gradient(135deg, #020617 0%, #0f172a 50%, #020617 100%);
+    color: white;
+    min-height: 100vh;
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container {
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 24px 16px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .header { text-align: center; margin-bottom: 28px; }
+  .icon-box {
+    width: 56px; height: 56px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #34d399, #06b6d4);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+    box-shadow: 0 10px 30px rgba(52, 211, 153, 0.25);
+    font-size: 28px;
+  }
+  h1 { font-size: 28px; font-weight: 700; margin-bottom: 6px; }
+  .subtitle { color: #94a3b8; font-size: 14px; }
+  .tabs {
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(20px);
+    border: 1px solid #1e293b;
+    border-radius: 16px;
+    padding: 6px;
+    margin-bottom: 20px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  .tab {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    padding: 12px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .tab.active {
+    background: linear-gradient(135deg, #34d399, #06b6d4);
+    color: white;
+    box-shadow: 0 8px 20px rgba(52, 211, 153, 0.2);
+  }
+  .card {
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(20px);
+    border: 1px solid #1e293b;
+    border-radius: 24px;
+    padding: 28px 24px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  }
+  .hint {
+    font-size: 13px;
+    color: #94a3b8;
+    background: rgba(30, 41, 59, 0.3);
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+  .field { margin-bottom: 18px; }
+  .label {
+    display: block;
+    font-size: 13px;
+    color: #94a3b8;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .input-wrap { position: relative; }
+  input {
+    width: 100%;
+    background: rgba(30, 41, 59, 0.5);
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 14px 48px 14px 16px;
+    color: white;
+    font-size: 17px;
+    font-family: inherit;
+    outline: none;
+    transition: all 0.2s;
+    -webkit-appearance: none;
+  }
+  input:focus {
+    border-color: #34d399;
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.15);
+  }
+  input::placeholder { color: #475569; }
+  .suffix {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #64748b;
+    font-size: 15px;
+    pointer-events: none;
+  }
+  .divider {
+    border-top: 1px solid #1e293b;
+    margin: 20px 0 16px;
+  }
+  .result-main {
+    background: linear-gradient(135deg, rgba(52, 211, 153, 0.1), rgba(6, 182, 212, 0.1));
+    border: 1px solid rgba(52, 211, 153, 0.2);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 12px;
+  }
+  .result-label {
+    font-size: 12px;
+    color: rgba(110, 231, 183, 0.8);
+    margin-bottom: 4px;
+  }
+  .result-value {
+    font-size: 36px;
+    font-weight: 700;
+    background: linear-gradient(90deg, #6ee7b7, #67e8f9);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .result-unit { font-size: 22px; }
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .result-sub {
+    background: rgba(30, 41, 59, 0.4);
+    border: 1px solid rgba(51, 65, 85, 0.5);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .sub-label { font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
+  .sub-value { font-size: 17px; font-weight: 600; }
+  .sub-unit { font-size: 13px; color: #94a3b8; margin-left: 4px; }
+  .warning {
+    margin-top: 12px;
+    font-size: 12px;
+    color: rgba(251, 191, 36, 0.9);
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.2);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .footer {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 11px;
+    color: #475569;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="icon-box">🧮</div>
+    <h1>마진 계산기</h1>
+    <p class="subtitle">원하는 방식으로 빠르게 계산해보세요</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-mode="margin">마진율 계산</button>
+    <button class="tab" data-mode="cost">매입가 역산</button>
+    <button class="tab" data-mode="price">판매가 계산</button>
+  </div>
+
+  <div class="card">
+    <!-- Mode 1: 마진율 계산 -->
+    <div class="panel active" id="panel-margin">
+      <div class="field">
+        <label class="label">원가 (매입가)</label>
+        <div class="input-wrap">
+          <input type="number" inputmode="decimal" id="cost1" placeholder="0">
+          <span class="suffix">원</span>
+        </div>
+      </div>
+      <div class="field">
+        <label class="label">판매가</label>
+        <div class="input-wrap">
+          <input type="number" inputmode="decimal" id="price1" placeholder="0">
+          <span class="suffix">원</span>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="result-main">
+        <div class="result-label">마진율</div>
+        <div class="result-value"><span id="r-marginRate">0.00</span><span class="result-unit">%</span></div>
+      </div>
+      <div class="result-grid">
+        <div class="result-sub">
+          <div class="sub-label">마진액</div>
+          <div class="sub-value"><span id="r-profit1">0</span><span class="sub-unit">원</span></div>
+        </div>
+        <div class="result-sub">
+          <div class="sub-label">원가율 (마크업)</div>
+          <div class="sub-value"><span id="r-markup">0.00</span><span class="sub-unit">%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mode 2: 매입가 역산 -->
+    <div class="panel" id="panel-cost">
+      <div class="hint">판매가의 몇 %가 마진일 때, 매입가는 얼마일까요?</div>
+      <div class="field">
+        <label class="label">판매가</label>
+        <div class="input-wrap">
+          <input type="number" inputmode="decimal" id="price2" placeholder="0">
+          <span class="suffix">원</span>
+        </div>
+      </div>
+      <div class="field">
+        <label class="label">마진율</label>
+        <div class="input-wrap">
+          <input type="number" inputmode="decimal" id="margin2" placeholder="0">
+          <span class="suffix">%</span>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="result-main">
+        <div class="result-label">매입가 (원가)</div>
+        <div class="result-value"><span id="r-cost2">0</span><span class="result-unit">원</span></div>
+      </div>
+      <div class="result-sub">
+        <div class="sub-label">마진액</div>
+        <div class="sub-value"><span id="r-profit2">0</span><span class="sub-unit">원</span></div>
+      </div>
+    </div>
+
+    <!-- Mode 3: 판매가 계산 -->
+    <div class="panel" id="panel-price">
+      <div class="hint">매입가에 마진율을 적용하면, 판매가는 얼마여야 할까요?</div>
+      <div class="field">
+        <label class="label">매입가 (원가)</label>
+        <div class="input-wrap">
+          <input type="number" inputmode="decimal" id="cost3" placeholder="0">
+          <span class="suffix">원</span>
+        </div>
+      </div>
+      <div class="field">
+        <label class="label">목표 마진율</label>
+        <div class="input-wrap">
+          <input type="number" inputmode="decimal" id="margin3" placeholder="0">
+          <span class="suffix">%</span>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="result-main">
+        <div class="result-label">판매가</div>
+        <div class="result-value"><span id="r-price3">0</span><span class="result-unit">원</span></div>
+      </div>
+      <div class="result-sub">
+        <div class="sub-label">마진액</div>
+        <div class="sub-value"><span id="r-profit3">0</span><span class="sub-unit">원</span></div>
+      </div>
+      <div id="warning3" class="warning" style="display:none">마진율은 100% 미만으로 입력해주세요</div>
+    </div>
+  </div>
+
+  <div class="footer">마진율 = (판매가 - 원가) ÷ 판매가 × 100</div>
+</div>
+
+<script>
+  const fmtNum = n => (isNaN(n) || !isFinite(n)) ? '0' : Math.round(n).toLocaleString('ko-KR');
+  const fmtPct = n => (isNaN(n) || !isFinite(n)) ? '0.00' : n.toFixed(2);
+  const val = id => parseFloat(document.getElementById(id).value) || 0;
+  const set = (id, v) => document.getElementById(id).textContent = v;
+
+  function calc() {
+    const c1 = val('cost1'), p1 = val('price1');
+    const profit1 = p1 - c1;
+    set('r-marginRate', fmtPct(p1 > 0 ? (profit1 / p1) * 100 : 0));
+    set('r-profit1', fmtNum(profit1));
+    set('r-markup', fmtPct(c1 > 0 ? (profit1 / c1) * 100 : 0));
+
+    const p2 = val('price2'), m2 = val('margin2');
+    const cost2 = p2 * (1 - m2 / 100);
+    set('r-cost2', fmtNum(cost2));
+    set('r-profit2', fmtNum(p2 - cost2));
+
+    const c3 = val('cost3'), m3 = val('margin3');
+    const price3 = m3 < 100 ? c3 / (1 - m3 / 100) : 0;
+    set('r-price3', fmtNum(price3));
+    set('r-profit3', fmtNum(price3 - c3));
+    document.getElementById('warning3').style.display = (m3 >= 100) ? 'block' : 'none';
+  }
+
+  document.querySelectorAll('input').forEach(el => el.addEventListener('input', calc));
+
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.dataset.mode).classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
